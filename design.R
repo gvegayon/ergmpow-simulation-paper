@@ -146,11 +146,18 @@ calibration <- function(cond, dir = "results/calibration") {
   if (file.exists(file)) return(readRDS(file))
   mc <- mcmc(cond$size, cond$mean_degree)
   code <- cond$size * 100 + cond$mean_degree + if (cond$arm == "null") 50 else 0
-  set.seed(as.integer(seed + 7919 * code))
-  cal <- ergmpow::pow_calibrate(
-    prior(cond$size, cond$mean_degree), spec(cond$arm),
-    burnin = mc$info_burnin, interval = mc$info_interval
-  )
+  calibrate <- function(tol) {
+    set.seed(as.integer(seed + 7919 * code))
+    ergmpow::pow_calibrate(
+      prior(cond$size, cond$mean_degree), spec(cond$arm),
+      burnin = mc$info_burnin, interval = mc$info_interval, tol = tol
+    )
+  }
+  # Where the mean degree rises steeply with the edges coefficient, the 2%
+  # default can be out of reach (100 nodes, k = 9: 8.6 and 9.25 a thousandth
+  # apart). Both sides of the comparison share the calibration, so a looser
+  # target costs nothing there.
+  cal <- tryCatch(calibrate(0.02), error = function(e) calibrate(0.05))
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   tmp <- tempfile(tmpdir = dir, fileext = ".tmp")
   saveRDS(cal, tmp)
