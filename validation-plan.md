@@ -9,8 +9,11 @@
 > fits with `ergm::ergm()` and its defaults (arguments passed through `...`).
 > The package's own conditional estimator, whose 3-SE step cap could not reach
 > the truth on 500-node networks within 30 iterations, is no longer used here.
-> References below to `pow_control()` and to conditioning on the edge count
-> describe the original plan.
+> The spec's gwdsp effect is now **-0.2** (was +0.2): with the edge count
+> free, +0.2 made the model near-degenerate at 50-100 nodes and the
+> calibration failed in 9 of 22 phase-1 conditions.
+> References below to `pow_control()`, to conditioning on the edge count and
+> to `+0.2 * gwdsp(.2)` describe the original plan.
 
 ## Context
 

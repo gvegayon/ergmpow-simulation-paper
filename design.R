@@ -49,15 +49,20 @@ make_analytic_conditions <- function(conditions) {
 
 # Model -----------------------------------------------------------------------
 
+# gwdsp is negative: with the edge count free, +0.2 * gwdsp(.2) made the
+# regular ERGM near-degenerate at 50-100 nodes (no edges coefficient gave
+# mean degrees between about 4.6 and 8 at 50 nodes), and the calibration to
+# the mean degree failed in 9 of 22 phase-1 conditions. Negative gwdsp is also
+# the usual sign in fitted ERGMs.
 spec <- function(arm) {
   switch(arm,
     power = ergmpow::pow_spec(
       ~ 0.5 * nodematch('gender') + 0.2 * gwesp(.3, fixed = TRUE) +
-        0.2 * gwdsp(.2, fixed = TRUE)
+        -0.2 * gwdsp(.2, fixed = TRUE)
     ),
     null = ergmpow::pow_spec(
       ~ 0 * nodematch('gender') + 0.2 * gwesp(.3, fixed = TRUE) +
-        0.2 * gwdsp(.2, fixed = TRUE)
+        -0.2 * gwdsp(.2, fixed = TRUE)
     ),
     stop("unknown arm ", arm)
   )

@@ -32,7 +32,9 @@ the analytic curve. The plan is in [validation-plan.md](validation-plan.md).
   (`eval.loglik = FALSE`).
 - **Conditions** (phase 1): size {15, 30, 50, 100} × mean degree
   {3, 5, 7, 9, 12} with density ≤ 0.5, which leaves 18 conditions. Spec
-  `0.5*nodematch('gender') + 0.2*gwesp(.3) + 0.2*gwdsp(.2)`. Phase 2 adds
+  `0.5*nodematch('gender') + 0.2*gwesp(.3) - 0.2*gwdsp(.2)`. (The original
+  `+0.2*gwdsp(.2)` makes the regular ERGM near-degenerate at 50-100 nodes, so
+  its edges coefficient could not be calibrated there.) Phase 2 adds
   size 500 after the pilot.
 - **Null arm**: the same spec with `0*nodematch('gender')`, on sizes 15 and 50 ×
   k ∈ {3, 7}.
