@@ -63,6 +63,10 @@ spec <- function(arm) {
   )
 }
 
+# A regular (unconditional) ERGM: the edges coefficient is calibrated to the
+# mean degree k (see calibration() below). Sizes are constant within a
+# condition, so the size adjustment (edges_logn, -1 by default) only shifts the
+# edges coefficient.
 prior <- function(size, k) {
   ergmpow::pow_net_prior(
     size           ~ constant(size),
@@ -92,9 +96,11 @@ n_grid <- function(size, arm = "power") {
 
 # MCMC settings ---------------------------------------------------------------
 
-# The package defaults were tuned on 20-40 nodes with mean degree 3-5, about 60
-# edges. Burn-in and interval grow with the edge count from there, with the
-# defaults as a floor. To be confirmed or revised by the pilot.
+# The package defaults for simulation were tuned on 20-40 nodes with mean
+# degree 3-5, about 60 edges. Burn-in and interval of the simulations grow with
+# the edge count from there, with the defaults as a floor. The fits use
+# ergm::ergm()'s defaults; `fit_args` only skips the log-likelihood, which the
+# Wald tests do not use.
 mcmc <- function(size, k, n = 10L) {
   m_edges <- k * size / 2
   scale <- max(1, m_edges / 60)
@@ -103,17 +109,12 @@ mcmc <- function(size, k, n = 10L) {
     scale     = scale,
     # pow_sim_networks()
     sim_burnin = as.integer(ceiling(20000 * scale)),
-    # pow_information() (reference curve)
+    # pow_information() (reference curve) and pow_calibrate()
     info_burnin   = as.integer(ceiling(20000 * scale)),
     info_interval = as.integer(ceiling(1024 * scale)),
-    # pow_fit()
-    control = ergmpow::pow_control(
-      m        = 60L,
-      burnin   = as.integer(ceiling(500 * scale)),
-      interval = as.integer(ceiling(100 * scale)),
-      max_iter = 30L
-    ),
-    # Fit time grows with the number of networks and the chain length.
+    # pow_fit(), passed on to ergm::ergm()
+    fit_args = list(eval.loglik = FALSE),
+    # Fit time grows with the number of networks and their size.
     timeout = max(600, ceiling(30 * n * scale))
   )
 }
@@ -128,6 +129,30 @@ unit_seed <- function(idx, n, r) {
   as.integer(seed + 1e6 * idx + 1e4 * n + r)
 }
 
+# Calibration -----------------------------------------------------------------
+
+# The edges coefficient of a condition, calibrated once and shared by every
+# fit and by the reference analytic curve, saved in `dir`. The seed comes from
+# the condition's size, mean degree and arm (not from `idx`, which differs
+# between the empirical and analytic tables), so whichever script or task
+# computes it gets the same value.
+calibration <- function(cond, dir = "results/calibration") {
+  file <- file.path(dir, paste0(cond$id, ".rds"))
+  if (file.exists(file)) return(readRDS(file))
+  mc <- mcmc(cond$size, cond$mean_degree)
+  code <- cond$size * 100 + cond$mean_degree + if (cond$arm == "null") 50 else 0
+  set.seed(as.integer(seed + 7919 * code))
+  cal <- ergmpow::pow_calibrate(
+    prior(cond$size, cond$mean_degree), spec(cond$arm),
+    burnin = mc$info_burnin, interval = mc$info_interval
+  )
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  tmp <- tempfile(tmpdir = dir, fileext = ".tmp")
+  saveRDS(cal, tmp)
+  file.rename(tmp, file)
+  cal
+}
+
 # The design ------------------------------------------------------------------
 
 conditions <- make_conditions()
@@ -139,6 +164,7 @@ design <- list(
   prior               = prior,
   n_grid              = n_grid,
   mcmc                = mcmc,
+  calibration         = calibration,
   unit_seed           = unit_seed,
   R                   = 1000L,
   alpha               = 0.05,

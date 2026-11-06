@@ -2,6 +2,16 @@
 
 # Plan: empirical validation of ergmpow's analytic power (`paper/`)
 
+> **Update (2026-11-06).** After the first pilot, the validation uses the
+> regular (unconditional) ERGM, now ergmpow's default, instead of the
+> conditional one: each condition's edges coefficient is calibrated once to its
+> mean degree and shared by the analytic and empirical sides, and `pow_fit()`
+> fits with `ergm::ergm()` and its defaults (arguments passed through `...`).
+> The package's own conditional estimator, whose 3-SE step cap could not reach
+> the truth on 500-node networks within 30 iterations, is no longer used here.
+> References below to `pow_control()` and to conditioning on the edge count
+> describe the original plan.
+
 ## Context
 
 `paper/simulations.R` computes **analytic** power (`pow_calc()` / `pow_curve()`,

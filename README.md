@@ -16,12 +16,20 @@ the analytic curve. The plan is in [validation-plan.md](validation-plan.md).
 | `analytic.R` | Analytic power per condition: reference curve + 100 cheap replicates |
 | `empirical.R` | Empirical fits, one slice of the (condition, n, r) units per call |
 | `slurm.R`, `slurm.sh` | Controller: submits a script as a Slurm job array, then summarizes |
+| `array.sh` | One array task without the controller, to spread a run over several clusters and partitions |
 | `collect.R` | Caches → `results/summary/*.csv` |
 | `report.qmd` | Figures and tables |
 | `simulations.R` | The original analytic script, kept as is (superseded by `analytic.R`) |
 
 ## Design
 
+- **Model**: the regular (unconditional) ERGM, ergmpow's default. Each
+  condition's edges coefficient is calibrated once to its mean degree
+  (`design.R`'s `calibration()`, saved in `results/calibration/`) and shared
+  by the analytic reference curve and every empirical fit. Fits use
+  `ergm::ergm()` with its defaults, through `pow_fit()`; only the
+  log-likelihood, which the Wald tests don't use, is skipped
+  (`eval.loglik = FALSE`).
 - **Conditions** (phase 1): size {15, 30, 50, 100} × mean degree
   {3, 5, 7, 9, 12} with density ≤ 0.5, which leaves 18 conditions. Spec
   `0.5*nodematch('gender') + 0.2*gwesp(.3) + 0.2*gwdsp(.2)`. Phase 2 adds
@@ -32,8 +40,10 @@ the analytic curve. The plan is in [validation-plan.md](validation-plan.md).
   100 → 5, 10; 500 → 5. The null arm adds n = 5 at size 15.
 - 54 power cells + 14 null cells = 68 cells × R = 1,000 = 68,000 fits in
   phase 1; phase 2 adds 5 cells (5,000 fits).
-- MCMC burn-in and interval grow with the edge count (`design.R`'s `mcmc()`).
-  The package defaults are the floor. The pilot confirms or revises this.
+- The MCMC burn-in and interval of the simulations (and of the calibration
+  and reference information) grow with the edge count (`design.R`'s
+  `mcmc()`), with the package defaults as the floor. The pilot confirms or
+  revises this.
 - Every fit has its own seed (`unit_seed()`), so results don't depend on which
   task or worker runs it.
 
@@ -75,6 +85,18 @@ PHASE=2 R=500 sbatch --export=ALL slurm.sh
 
 # Analytic power for the 500-node conditions
 SCRIPT=analytic.R PHASE=2 NJOBS=10 sbatch --export=ALL slurm.sh
+```
+
+**Several clusters.** slurmR only submits to (and polls) the local cluster.
+To spread a run over notchpeak, kingspeak and granite, submit `array.sh`
+directly, one array per partition, all with the same `NTASKS` (see its header):
+
+```sh
+export SCRIPT=empirical.R NTASKS=400 ARGS=
+sbatch --export=ALL --array=1-100   -p notchpeak-guest -A owner-guest --qos=notchpeak-guest array.sh
+sbatch --export=ALL --array=201-300 -M kingspeak -p kingspeak-guest -A owner-guest --qos=kingspeak-guest array.sh
+# ...then, on a compute node:
+Rscript --vanilla empirical.R --summarize --dir=results
 ```
 
 `slurm.sh` runs the controller (`slurm.R`) on one CPU of `notchpeak-freecycle`.
@@ -120,11 +142,14 @@ package when it starts. A reinstall part-way through mixes two versions in one
 cache. Every cache file records the ergmpow version and git SHA.
 
 Changing the MCMC settings in `design.R` changes the results. Keep runs with
-different settings in different `DIR`s. The pilot already writes to its own
+different settings in different `DIR`s, and delete `results/calibration/` when
+the calibration settings change. The pilot already writes to its own
 (`results-pilot`).
 
 ## Outputs
 
+- `results/calibration/<id>.rds`: the condition's calibrated edges
+  coefficient (`pow_calibrate()`), shared by every script and task.
 - `results/analytic/<id>.rds`: reference information, curve and required n,
   plus the 100 cheap replicates.
 - `results/cache/<id>/n<NN>/r<RRRR>.rds`: one fit, holding the term table,

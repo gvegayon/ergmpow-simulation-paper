@@ -6,8 +6,11 @@
 #          [--task=1 --ntasks=1] [--installed] [--summarize]
 #
 # Empirical power: for each condition and sample size n of design.R, simulate
-# R samples of n networks, fit the ERGM to each with pow_fit(), and record
-# whether each term's Wald test rejects with the correct sign. One work unit is
+# R samples of n networks from the regular ERGM, fit it to each with
+# pow_fit() (ergm::ergm() with its defaults), and record whether each term's
+# Wald test rejects with the correct sign. The edges coefficient of each
+# condition is calibrated once (design.R's calibration()) and shared by all
+# fits. One work unit is
 # one (condition, n, r) and is cached in <dir>/cache/<id>/n<NN>/r<RRRR>.rds,
 # failures included, so rerunning fits only what is missing.
 #
@@ -82,6 +85,20 @@ rownames(units) <- NULL
 cat(sprintf("Task %d of %d: %d units to fit in %s with %d cores\n",
             task, ntasks, nrow(units), dir, cores))
 
+# The calibrations these units need, computed before the workers start so that
+# they do not compute the same one at once (in parallel over conditions).
+need <- conds[conds$id %in% units$id, ]
+cals <- parallel::mclapply(seq_len(nrow(need)), function(i) {
+  design$calibration(need[i, ])
+}, mc.cores = cores, mc.preschedule = FALSE)
+names(cals) <- need$id
+bad <- !vapply(cals, inherits, TRUE, "pow_calibration")
+if (any(bad)) {
+  stop("calibration failed for ", paste(need$id[bad], collapse = ", "), ": ",
+       paste(vapply(cals[bad], function(e) paste(as.character(e), collapse = " "),
+                    ""), collapse = "; "))
+}
+
 # One unit --------------------------------------------------------------------
 
 run_unit <- function(u) {
@@ -90,13 +107,16 @@ run_unit <- function(u) {
   mc <- design$mcmc(u$size, u$mean_degree, u$n)
   tmax <- if (is.na(timeout)) mc$timeout else timeout
 
+  cal <- cals[[u$id]]
+
   out <- list(
     id = u$id, n = u$n, r = u$r, size = u$size, mean_degree = u$mean_degree,
     arm = u$arm, converged = FALSE, message = NA_character_, fit = NULL,
-    time_sim = NA_real_, time_fit = NA_real_, sizes = NULL,
+    edges = NULL, time_sim = NA_real_, time_fit = NA_real_, sizes = NULL,
     realized_degree = NULL, density = NULL, degenerate = NULL,
     seed = design$unit_seed(u$idx, u$n, u$r), sim_burnin = mc$sim_burnin,
-    control = unclass(mc$control), timeout = tmax, alpha = alpha,
+    calibration = c(edges = cal$edges, edges_logn = cal$edges_logn),
+    fit_args = mc$fit_args, timeout = tmax, alpha = alpha,
     provenance = prov
   )
 
@@ -104,7 +124,7 @@ run_unit <- function(u) {
     set.seed(out$seed)
     t0 <- proc.time()[["elapsed"]]
     nets <- suppressWarnings(
-      pow_sim_networks(pr, sp, u$n, burnin = mc$sim_burnin)
+      pow_sim_networks(pr, sp, u$n, burnin = mc$sim_burnin, calibration = cal)
     )
     out$time_sim <- proc.time()[["elapsed"]] - t0
     out$sizes <- attr(nets, "sizes")
@@ -118,12 +138,13 @@ run_unit <- function(u) {
       out$message <- "degenerate simulated sample"
     } else {
       t0 <- proc.time()[["elapsed"]]
-      fit <- pow_fit(nets, sp, control = mc$control, alpha = alpha,
-                     timeout = tmax)
+      fit <- do.call(pow_fit, c(list(nets, sp, alpha = alpha, timeout = tmax),
+                                mc$fit_args))
       out$time_fit <- proc.time()[["elapsed"]] - t0
       out$converged <- isTRUE(attr(fit, "converged"))
       out$message <- attr(fit, "message")
       out$fit <- data.frame(fit)
+      out$edges <- attr(fit, "edges")
     }
   }, error = function(e) {
     out$message <<- conditionMessage(e)

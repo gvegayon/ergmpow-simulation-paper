@@ -8,12 +8,14 @@
 # Analytic power for every condition of design.R's analytic grid (the 50
 # conditions of simulations.R plus the null arm), in two parts:
 #
-# 1. The reference curve: pow_information() with 200 setups and the MCMC
-#    settings of design.R, then pow_curve() for n = 1:40 and pow_calc() for
-#    power 0.8 and 0.95. This is what the empirical power is compared against.
+# 1. The reference curve: pow_information() with 200 setups, the MCMC
+#    settings of design.R and the condition's shared calibration (design.R's
+#    calibration(), the one the empirical fits use), then pow_curve() for
+#    n = 1:40 and pow_calc() for power 0.8 and 0.95. This is what the
+#    empirical power is compared against.
 # 2. The spread of the cheap estimate: what simulations.R did, the user-level
-#    call with 10 setups and the package's default MCMC settings, repeated
-#    100 times (--reps).
+#    call with 10 setups and the package's default settings (so calibrating
+#    on its own each time), repeated 100 times (--reps).
 #
 # Each condition is saved to <dir>/analytic/<id>.rds and skipped when that file
 # exists. --ids restricts the run to some conditions. --task/--ntasks run one
@@ -69,9 +71,11 @@ run_condition <- function(i) {
   mc <- design$mcmc(cond$size, cond$mean_degree)
   t0 <- proc.time()[["elapsed"]]
 
+  cal <- design$calibration(cond)
   set.seed(design$seed + 1000L * cond$idx)
   info <- pow_information(pr, sp, n_setups = a$n_setups_ref,
-                          burnin = mc$info_burnin, interval = mc$info_interval)
+                          burnin = mc$info_burnin, interval = mc$info_interval,
+                          calibration = cal)
   ref <- power_of(info)
   time_ref <- proc.time()[["elapsed"]] - t0
 
@@ -88,6 +92,9 @@ run_condition <- function(i) {
     info        = info$info,
     theta       = info$theta,
     failed      = info$failed,
+    calibration = c(edges = cal$edges, edges_logn = cal$edges_logn,
+                    mean_degree = cal$mean_degree),
+    mean_degree = info$mean_degree,
     ref_curve   = ref$curve,
     ref_n       = ref$req,
     cheap_curve = do.call(rbind, lapply(cheap, `[[`, "curve")),
