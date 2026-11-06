@@ -1,0 +1,213 @@
+---
+title: "Empirical validation of ergmpow's analytic power"
+format:
+  html:
+    embed-resources: true
+    toc: true
+execute:
+  echo: false
+  warning: false
+  message: false
+params:
+  dir: results
+---
+
+<!-- Generated using AI (Claude). Not yet reviewed by a human. -->
+
+```{r}
+#| label: setup
+library(ggplot2)
+dir <- params$dir
+read <- function(name) {
+  f <- file.path(dir, "summary", name)
+  if (file.exists(f)) utils::read.csv(f) else NULL
+}
+cmp  <- read("comparison.csv")
+emp  <- read("empirical.csv")
+fail <- read("failures.csv")
+ana  <- read("analytic.csv")
+
+# Terms keep the same hue and shape in every figure (shape is the secondary
+# encoding, so identity never rests on color alone).
+term_label <- c(
+  nodematch.gender = "nodematch (gender)",
+  gwesp.fixed.0.3  = "gwesp (0.3)",
+  gwdsp.fixed.0.2  = "gwdsp (0.2)"
+)
+term_color <- c("#2a78d6", "#eb6834", "#1baf7a")
+term_shape <- c(16, 17, 15)
+names(term_color) <- names(term_shape) <- term_label
+lab <- function(d) {
+  if (!nrow(d)) return(d)
+  d$term <- factor(term_label[d$term], levels = term_label)
+  d$size_lab <- factor(paste(d$size, "nodes"),
+                       levels = paste(sort(unique(d$size)), "nodes"))
+  d
+}
+scales <- list(
+  scale_color_manual(values = term_color, name = NULL),
+  scale_shape_manual(values = term_shape, name = NULL)
+)
+theme_set(theme_minimal(base_size = 11) +
+            theme(legend.position = "top", panel.grid.minor = element_blank()))
+power_cmp <- if (!is.null(cmp)) lab(cmp[cmp$arm == "power", ]) else NULL
+null_cmp  <- if (!is.null(cmp)) lab(cmp[cmp$arm == "null", ]) else NULL
+```
+
+Results from ``r dir``. Empirical power is the share of converged fits whose
+Wald test rejects with the correct sign; intervals are Clopper–Pearson 95%.
+The analytic value is the reference curve (`pow_information()` with 200
+setups) at the same number of networks.
+
+## Analytic vs empirical power
+
+```{r}
+#| label: fig-power
+#| fig-cap: "Empirical vs analytic power, one point per condition, n and term. Bars are 95% intervals; the dashed line is equality."
+#| fig-width: 9
+#| fig-height: 4
+if (!is.null(power_cmp) && nrow(power_cmp)) {
+  ggplot(power_cmp, aes(power_analytic, power, color = term, shape = term)) +
+    geom_abline(linetype = "dashed", color = "grey60") +
+    geom_linerange(aes(ymin = ci_low, ymax = ci_high), linewidth = 0.4,
+                   alpha = 0.6) +
+    geom_point(size = 2.2) +
+    scales +
+    facet_wrap(~size_lab, nrow = 1) +
+    coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+    labs(x = "Analytic power", y = "Empirical power")
+}
+```
+
+```{r}
+#| label: fig-residuals
+#| fig-cap: "Empirical minus analytic power by number of networks, one panel per mean degree."
+#| fig-width: 9
+#| fig-height: 3.5
+if (!is.null(power_cmp) && nrow(power_cmp)) {
+  ggplot(power_cmp, aes(n, power - power_analytic, color = term,
+                        shape = term)) +
+    geom_hline(yintercept = 0, color = "grey60") +
+    geom_point(size = 2, position = position_dodge(width = 2)) +
+    scales +
+    scale_x_continuous(breaks = c(5, 10, 20, 40)) +
+    facet_wrap(~mean_degree, nrow = 1, labeller = label_both) +
+    labs(x = "Networks per study (n)", y = "Empirical − analytic")
+}
+```
+
+```{r}
+#| label: tbl-mae
+if (!is.null(power_cmp) && nrow(power_cmp)) {
+  mae <- aggregate(
+    cbind(mae = abs(power - power_analytic),
+          bias = power - power_analytic) ~ term + size,
+    data = power_cmp, FUN = mean
+  )
+  knitr::kable(mae, digits = 3,
+               caption = "Mean absolute and signed error of the analytic power, by term and size.")
+}
+```
+
+## Standard-error calibration
+
+```{r}
+#| label: fig-se
+#| fig-cap: "Analytic standard error vs the empirical SD of the estimates (points) and the mean estimated SE (open circles). Log scales; the dashed line is equality."
+#| fig-width: 9
+#| fig-height: 4
+if (!is.null(power_cmp) && nrow(power_cmp)) {
+  ggplot(power_cmp, aes(se_analytic, color = term, shape = term)) +
+    geom_abline(linetype = "dashed", color = "grey60") +
+    geom_point(aes(y = sd_est), size = 2.2) +
+    geom_point(aes(y = mean_se), size = 2.2, shape = 1) +
+    scales +
+    scale_x_log10() + scale_y_log10() +
+    facet_wrap(~size_lab, nrow = 1) +
+    labs(x = "Analytic SE", y = "Empirical SD (filled) / mean SE (open)")
+}
+```
+
+## Coverage
+
+```{r}
+#| label: tbl-coverage
+if (!is.null(emp)) {
+  cov <- aggregate(coverage ~ term + arm + size, data = emp, FUN = mean)
+  knitr::kable(cov, digits = 3,
+               caption = "Mean coverage of the 95% Wald interval (should be near 0.95).")
+}
+```
+
+## Type-I error (null arm)
+
+```{r}
+#| label: fig-null
+#| fig-cap: "Rejection rate of the nodematch test when its true value is zero. The dashed line is the nominal 0.05."
+#| fig-width: 7
+#| fig-height: 3.5
+if (!is.null(null_cmp) && nrow(null_cmp)) {
+  d <- null_cmp[null_cmp$truth == 0, ]
+  d$condition <- paste0(d$size, " nodes, k = ", d$mean_degree)
+  ggplot(d, aes(n, power, group = condition, linetype = condition)) +
+    geom_hline(yintercept = 0.05, linetype = "dashed", color = "grey60") +
+    geom_linerange(aes(ymin = ci_low, ymax = ci_high), color = "grey50",
+                   position = position_dodge(width = 1.5)) +
+    geom_point(color = term_color[1], size = 2.2,
+               position = position_dodge(width = 1.5)) +
+    geom_line(color = term_color[1], position = position_dodge(width = 1.5)) +
+    scale_x_continuous(breaks = c(5, 10, 20, 40)) +
+    labs(x = "Networks per study (n)", y = "Type-I error", linetype = NULL)
+}
+```
+
+## Failures and fit times
+
+```{r}
+#| label: tbl-fail
+if (!is.null(emp)) {
+  ft <- unique(emp[, c("id", "n", "R_total", "E_eff", "fail_rate",
+                       "median_time_fit")])
+  knitr::kable(ft, digits = 3, row.names = FALSE,
+               caption = "Failure rate and median fit time (seconds) by condition and n.")
+}
+if (!is.null(fail) && nrow(fail)) {
+  knitr::kable(fail, row.names = FALSE,
+               caption = "Units that did not converge, by reason.")
+}
+```
+
+## The cheap analytic estimate
+
+```{r}
+#| label: fig-cheap
+#| fig-cap: "Spread of the user-level analytic estimate (10 setups, package defaults; 100 replicates, 2.5–97.5% range as bars, median as open circle) against the empirical power (filled point)."
+#| fig-width: 9
+#| fig-height: 4
+if (!is.null(power_cmp) && nrow(power_cmp)) {
+  d <- power_cmp
+  d$cell <- sprintf("k%02d n%02d", d$mean_degree, d$n)
+  ggplot(d, aes(cell, color = term, shape = term)) +
+    geom_linerange(aes(ymin = cheap_q025, ymax = cheap_q975),
+                   position = position_dodge(width = 0.6)) +
+    geom_point(aes(y = cheap_q50), shape = 1, size = 2,
+               position = position_dodge(width = 0.6)) +
+    geom_point(aes(y = power), size = 2.2,
+               position = position_dodge(width = 0.6)) +
+    scales +
+    facet_wrap(~size_lab, scales = "free_x", nrow = 1) +
+    labs(x = NULL, y = "Power") +
+    theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+}
+```
+
+## Data
+
+```{r}
+#| label: tbl-data
+if (!is.null(cmp)) {
+  knitr::kable(cmp[, c("id", "n", "term", "E_eff", "power", "ci_low",
+                       "ci_high", "power_analytic", "coverage")],
+               digits = 3, row.names = FALSE)
+}
+```

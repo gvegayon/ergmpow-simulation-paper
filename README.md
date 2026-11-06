@@ -1,0 +1,145 @@
+<!-- Generated using AI (Claude). Not yet reviewed by a human. -->
+
+# Empirical validation of the analytic power
+
+This folder checks ergmpow's analytic power (`pow_calc()` / `pow_curve()`) against
+brute force. For each condition and sample size n, it simulates R = 1,000 samples
+of n networks, fits the ERGM to each with `pow_fit()`, and compares the share
+of fits whose Wald test rejects with the correct sign (empirical power) with
+the analytic curve. The plan is in [validation-plan.md](validation-plan.md).
+`paper/` is in `.Rbuildignore`, so it is not part of the package.
+
+| File | What it does |
+|---|---|
+| `design.R` | The design: conditions, spec, priors, n grid, R, MCMC settings, seeds |
+| `common.R` | Shared helpers: CLI parsing, atomic saves, loading ergmpow |
+| `analytic.R` | Analytic power per condition: reference curve + 100 cheap replicates |
+| `empirical.R` | Empirical fits, one slice of the (condition, n, r) units per call |
+| `slurm.R`, `slurm.sh` | Controller: submits a script as a Slurm job array, then summarizes |
+| `collect.R` | Caches → `results/summary/*.csv` |
+| `report.qmd` | Figures and tables |
+| `simulations.R` | The original analytic script, kept as is (superseded by `analytic.R`) |
+
+## Design
+
+- **Conditions** (phase 1): size {15, 30, 50, 100} × mean degree
+  {3, 5, 7, 9, 12} with density ≤ 0.5, which leaves 18 conditions. Spec
+  `0.5*nodematch('gender') + 0.2*gwesp(.3) + 0.2*gwdsp(.2)`. Phase 2 adds
+  size 500 after the pilot.
+- **Null arm**: the same spec with `0*nodematch('gender')`, on sizes 15 and 50 ×
+  k ∈ {3, 7}.
+- **n per size**: 15 → 10, 20, 40; 30 → 5, 10, 20, 40; 50 → 5, 10, 20;
+  100 → 5, 10; 500 → 5. The null arm adds n = 5 at size 15.
+- 54 power cells + 14 null cells = 68 cells × R = 1,000 = 68,000 fits in
+  phase 1; phase 2 adds 5 cells (5,000 fits).
+- MCMC burn-in and interval grow with the edge count (`design.R`'s `mcmc()`).
+  The package defaults are the floor. The pilot confirms or revises this.
+- Every fit has its own seed (`unit_seed()`), so results don't depend on which
+  task or worker runs it.
+
+## Running locally
+
+From `paper/`, with the package's dependencies installed. Without
+`--installed`, scripts load the package from `..` with `pkgload`.
+
+```sh
+make smoke                 # 2 conditions × n ∈ {5, 10} × R = 2, results-smoke/
+make analytic CORES=8      # analytic power, phase-1 conditions, results/analytic/
+make run CORES=8           # the full phase-1 empirical run (days on a laptop)
+make collect               # results/summary/*.csv
+make report                # report.html (needs quarto)
+```
+
+Rerunning any of them skips what is cached. A run that is killed part-way
+resumes where it stopped.
+
+## Running on CHPC
+
+```sh
+module load R/4.4.2
+cd ergmpow && make install    # the jobs use the installed ergmpow (--installed)
+cd paper && mkdir -p logs
+
+# Smoke test through Slurm
+ARGS=--smoke NJOBS=2 CORES=2 sbatch --export=ALL slurm.sh
+
+# Pilot: every condition (both phases and arms) at its largest n, R = 10
+ARGS=--pilot NJOBS=50 sbatch --export=ALL slurm.sh      # or: make pilot
+
+# Phase 1 as two arrays of 500 tasks, one per preemptable partition (each has
+# its own limit of 1,000 jobs), then phase 2
+NJOBS=1000 TASKS=1-500 sbatch --export=ALL slurm.sh
+NJOBS=1000 TASKS=501-1000 PARTITION=notchpeak-guest ACCOUNT=owner-guest \
+  sbatch --export=ALL slurm.sh
+PHASE=2 R=500 sbatch --export=ALL slurm.sh
+
+# Analytic power for the 500-node conditions
+SCRIPT=analytic.R PHASE=2 NJOBS=10 sbatch --export=ALL slurm.sh
+```
+
+`slurm.sh` runs the controller (`slurm.R`) on one CPU of `notchpeak-freecycle`.
+The controller submits the array tasks with `slurmR::Slurm_lapply()`. Each task
+requests `CPUS` CPUs and `MEM` memory and runs `CORES` workers on its slice of
+the units. When the tasks finish, it runs the summary. Settings are environment
+variables:
+
+| Variable | Default | |
+|---|---|---|
+| `SCRIPT` | `empirical.R` | or `analytic.R` |
+| `PHASE` | `1` | `2`, or `1,2` |
+| `R` | design (1,000) | replicates |
+| `NJOBS` | 100 | number of slices of the work |
+| `TASKS` | `1-NJOBS` | the slices this array runs, to split one run across partitions |
+| `CORES`, `CPUS` | 8, 8 | workers and CPUs per task. Each `pow_fit()` runs in a callr child while its parent waits, so a worker keeps one CPU busy |
+| `MEM` | `7G` | per task |
+| `TIMEOUT` | design | seconds per fit. The design scales it with n and the edge count |
+| `PARTITION`, `ACCOUNT`, `QOS` | `notchpeak-freecycle`, `vegayon`, partition | where the tasks run |
+| `TIME` | `12:00:00` | walltime per task |
+| `EXCLUDE` | `notch031` | nodes to avoid |
+| `DIR` | `results` (`results-smoke`, `results-pilot` with those flags) | output root |
+| `ARGS` | | extra arguments: `--smoke`, `--pilot` |
+
+Check what is available with `mychpc batch`. `notchpeak-freecycle` (account
+`vegayon`) and `notchpeak-guest` (account `owner-guest`) are preemptable, and
+each allows 1,000 submitted jobs per user (array tasks count one by one). A
+preempted task is cancelled. To recover, resubmit the same command: only the
+missing units are refit. A pending job can be moved with
+`scontrol update JobId=<id> Partition=... Account=... QOS=...`. `vegayon-np`
+(the group's node, not preempted) suits tests and `make report`.
+
+**Monitoring.**
+
+```sh
+squeue -u $USER
+find results/cache -name 'r*.rds' | wc -l           # fits done (68,000 in phase 1)
+tail logs/ergmpow-ctl-*.out
+```
+
+**Don't reinstall ergmpow while jobs run.** Each task loads the installed
+package when it starts. A reinstall part-way through mixes two versions in one
+cache. Every cache file records the ergmpow version and git SHA.
+
+Changing the MCMC settings in `design.R` changes the results. Keep runs with
+different settings in different `DIR`s. The pilot already writes to its own
+(`results-pilot`).
+
+## Outputs
+
+- `results/analytic/<id>.rds`: reference information, curve and required n,
+  plus the 100 cheap replicates.
+- `results/cache/<id>/n<NN>/r<RRRR>.rds`: one fit, holding the term table,
+  convergence, message, timings, realized sizes, degree and density, seed,
+  settings and provenance. Networks are not saved.
+- `results/summary/`: `empirical.csv`, `failures.csv`, `analytic.csv`,
+  `analytic_n.csv` and `comparison.csv` (see the header of `collect.R`). These
+  small CSVs are the only results tracked by git.
+
+## Compute
+
+To be filled in from the pilot: median and 95th-percentile fit time per
+condition at its largest n, the failure rate, and the projected core-hours of
+phase 1 and phase 2.
+
+| size | k | n | median fit (s) | p95 fit (s) | fail rate | projected core-h (R = 1,000) |
+|---|---|---|---|---|---|---|
+| | | | | | | |
