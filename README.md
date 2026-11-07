@@ -163,10 +163,51 @@ the calibration settings change. The pilot already writes to its own
 
 ## Compute
 
-To be filled in from the pilot: median and 95th-percentile fit time per
-condition at its largest n, the failure rate, and the projected core-hours of
-phase 1 and phase 2.
+From the pilot of 2026-11-06 (regular ERGM, spec with `-0.2*gwdsp(.2)`, R = 10
+per condition at its largest n; `results-pilot/`). Fit times are wall
+seconds per fit, one CPU each, from both notchpeak and kingspeak nodes (the
+latter older, so somewhat slower). Projected fit-hours scale the pilot median
+linearly in n over the condition's n grid.
 
-| size | k | n | median fit (s) | p95 fit (s) | fail rate | projected core-h (R = 1,000) |
-|---|---|---|---|---|---|---|
-| | | | | | | |
+| condition | n (pilot) | median fit (s) | p95 fit (s) | not converged | projected fit-hours, all n (R = 1,000) |
+|---|---|---|---|---|---|
+| s015-k03-null | 40 | 11 | 17 | 0/10 | 5 |
+| s015-k03-power | 40 | 10 | 15 | 0/10 | 5 |
+| s015-k05-power | 40 | 19 | 32 | 0/10 | 9 |
+| s015-k07-null | 40 | 14 | 20 | 0/10 | 7 |
+| s015-k07-power | 40 | 16 | 24 | 0/10 | 8 |
+| s030-k03-power | 40 | 16 | 25 | 0/10 | 8 |
+| s030-k05-power | 40 | 58 | 77 | 0/10 | 30 |
+| s030-k07-power | 40 | 165 | 302 | 0/10 | 86 |
+| s030-k09-power | 40 | 156 | 294 | 0/10 | 81 |
+| s030-k12-power | 40 | 90 | 143 | 0/10 | 47 |
+| s050-k03-null | 20 | 10 | 19 | 0/10 | 5 |
+| s050-k03-power | 20 | 14 | 23 | 0/10 | 7 |
+| s050-k05-power | 20 | 23 | 34 | 0/10 | 11 |
+| s050-k07-null | 20 | 1752 | 1752 | 10/10 | 852 |
+| s050-k07-power | 20 | 1752 | 1753 | 9/10 | 852 |
+| s050-k09-power | 20 | 2253 | 2253 | 10/10 | 1095 |
+| s050-k12-power | 20 | 3004 | 3004 | 10/10 | 1460 |
+| s100-k03-power | 10 | 15 | 25 | 0/10 | 6 |
+| s100-k05-power | 10 | 33 | 40 | 0/10 | 14 |
+| s100-k07-power | 10 | 38 | 65 | 0/10 | 16 |
+| s100-k09-power | 10 | 2253 | 2253 | 7/10 | 939 |
+| s100-k12-power | 10 | 143 | 205 | 0/10 | 60 |
+| s500-k03-power | 5 | 22 | 38 | 0/10 | 6 |
+| s500-k05-power | 5 | 45 | 62 | 0/10 | 13 |
+| s500-k07-power | 5 | 97 | 125 | 0/10 | 27 |
+| s500-k09-power | 5 | 142 | 260 | 0/10 | 39 |
+| s500-k12-power | 5 | 450 | 715 | 0/10 | 125 |
+
+Five dense conditions at 50-100 nodes (50 nodes with k = 7, 9, 12, and 100
+nodes with k = 9; 50 nodes k = 7 in both arms) mostly hit the time limit:
+their mean degree sits where it rises steeply with the edges coefficient, and
+ergm's MCMLE struggles there. Their projections are mostly time spent on
+timeouts. Phase 1 without them is 54 cells, about 400 fit-hours, and phase 2
+about 200; they are run separately after a probe with a longer limit
+(`results-probe/`, `--timeout=9000`).
+
+Agreement in the pilot, over the 19 clean conditions with an analytic curve:
+mean |empirical - analytic power| 0.017; median ratio of the mean estimated
+SE to the analytic SE 1.01, and of the empirical SD of the estimates to the
+analytic SE 0.99.
