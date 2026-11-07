@@ -3,6 +3,7 @@
 #
 # Usage: Rscript paper/empirical.R [--phase=1|2|1,2] [--smoke|--pilot]
 #          [--R=1000] [--timeout=<seconds>] [--cores=1] [--dir=results]
+#          [--ids=<id>,<id>] [--skip=<id>,<id>]
 #          [--task=1 --ntasks=1] [--installed] [--summarize]
 #
 # Empirical power: for each condition and sample size n of design.R, simulate
@@ -21,7 +22,9 @@
 # --smoke: two small conditions, n = 5 and 10, R = 2, into results-smoke/.
 # --pilot: every condition (both phases and arms) at its largest n, R = 10,
 #          into results-pilot/; gives fit times for the compute projection.
-# --timeout overrides design.R's per-fit time limit.
+# --timeout overrides design.R's per-fit time limit. --ids runs only the
+# conditions named, --skip leaves those named out. Every array of one run must
+# be given the same arguments, since they decide how the units are sliced.
 f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
 if (!is.na(f)) setwd(dirname(normalizePath(f)))
 source("common.R")
@@ -62,6 +65,9 @@ if (smoke) {
 } else if (!pilot) {
   conds <- conds[conds$phase %in% phase, ]
 }
+id_list <- function(x) strsplit(x, ",")[[1]]
+if (!is.na(opt("ids", NA))) conds <- conds[conds$id %in% id_list(opt("ids", NA)), ]
+if (!is.na(opt("skip", NA))) conds <- conds[!conds$id %in% id_list(opt("skip", NA)), ]
 units <- do.call(rbind, lapply(seq_len(nrow(conds)), function(i) {
   n <- design$n_grid(conds$size[i], conds$arm[i])
   if (smoke) n <- c(5L, 10L)
