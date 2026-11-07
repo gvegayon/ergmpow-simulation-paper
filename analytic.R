@@ -79,13 +79,22 @@ run_condition <- function(i) {
   ref <- power_of(info)
   time_ref <- proc.time()[["elapsed"]] - t0
 
+  # A user-level call calibrates on its own, at the default tolerance, which
+  # can be out of reach where the mean degree rises steeply with the edges
+  # coefficient. A replicate that fails is recorded, not fatal: how often the
+  # cheap call fails is part of what it is measured for.
   cheap <- lapply(seq_len(reps), function(j) {
     set.seed(design$seed + 1000L * cond$idx + j)
-    out <- power_of(pow_information(pr, sp, n_setups = a$n_setups_cheap))
+    out <- tryCatch(
+      power_of(pow_information(pr, sp, n_setups = a$n_setups_cheap)),
+      error = function(e) conditionMessage(e)
+    )
+    if (is.character(out)) return(list(error = out))
     out$curve$rep <- j
     out$req$rep <- j
     out
   })
+  cheap_errors <- unlist(lapply(cheap, `[[`, "error"))
 
   list(
     condition   = cond,
@@ -99,6 +108,8 @@ run_condition <- function(i) {
     ref_n       = ref$req,
     cheap_curve = do.call(rbind, lapply(cheap, `[[`, "curve")),
     cheap_n     = do.call(rbind, lapply(cheap, `[[`, "req")),
+    cheap_failed = length(cheap_errors),
+    cheap_errors = cheap_errors,
     settings    = list(mcmc = mc, analytic = a, reps = reps, alpha = alpha),
     time_ref    = time_ref,
     time        = proc.time()[["elapsed"]] - t0,

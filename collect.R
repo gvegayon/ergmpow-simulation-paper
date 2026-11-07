@@ -31,6 +31,7 @@ read_all <- function(files) {
   parallel::mclapply(files, readRDS, mc.cores = cores)
 }
 q <- function(x, p) stats::quantile(x, p, names = FALSE, na.rm = TRUE)
+`%||%` <- function(x, y) if (is.null(x)) y else x
 write <- function(x, name) {
   utils::write.csv(x, file.path(out_dir, name), row.names = FALSE)
   cat("Wrote", file.path(out_dir, name), "(", nrow(x), "rows )\n")
@@ -122,6 +123,10 @@ if (length(files)) {
   ana <- do.call(rbind, lapply(x, function(z) {
     cond <- z$condition
     ref <- z$ref_curve
+    if (is.null(z$cheap_curve)) {
+      z$cheap_curve <- data.frame(term = character(0), n = integer(0),
+                                  power = numeric(0), se = numeric(0))
+    }
     cheap <- split(z$cheap_curve, list(z$cheap_curve$term, z$cheap_curve$n),
                    drop = TRUE)
     cheap <- do.call(rbind, lapply(cheap, function(d) data.frame(
@@ -129,11 +134,13 @@ if (length(files)) {
       cheap_q025 = q(d$power, 0.025), cheap_q50 = q(d$power, 0.5),
       cheap_q975 = q(d$power, 0.975), cheap_se_q50 = q(d$se, 0.5)
     )))
-    out <- merge(
-      data.frame(term = ref$term, n = ref$n, power_analytic = ref$power,
-                 se_analytic = ref$se),
-      cheap, by = c("term", "n"), all.x = TRUE
-    )
+    ref <- data.frame(term = ref$term, n = ref$n, power_analytic = ref$power,
+                      se_analytic = ref$se,
+                      cheap_failed = z$cheap_failed %||% 0L)
+    out <- if (is.null(cheap)) {
+      transform(ref, cheap_q025 = NA_real_, cheap_q50 = NA_real_,
+                cheap_q975 = NA_real_, cheap_se_q50 = NA_real_)
+    } else merge(ref, cheap, by = c("term", "n"), all.x = TRUE)
     data.frame(id = cond$id, size = cond$size, mean_degree = cond$mean_degree,
                arm = cond$arm, out)
   }))
@@ -143,6 +150,10 @@ if (length(files)) {
 
   req <- do.call(rbind, lapply(x, function(z) {
     cond <- z$condition
+    if (is.null(z$cheap_n)) {
+      z$cheap_n <- data.frame(term = character(0), power = numeric(0),
+                              n = numeric(0))
+    }
     cheap <- split(z$cheap_n, list(z$cheap_n$term, z$cheap_n$power),
                    drop = TRUE)
     cheap <- do.call(rbind, lapply(cheap, function(d) {
@@ -153,9 +164,11 @@ if (length(files)) {
         cheap_q975 = q(n, 0.975)
       )
     }))
-    out <- merge(z$ref_n[, c("term", "theta", "power", "n", "n_mcse",
-                             "binding")],
-                 cheap, by = c("term", "power"), all.x = TRUE)
+    ref_n <- z$ref_n[, c("term", "theta", "power", "n", "n_mcse", "binding")]
+    out <- if (is.null(cheap)) {
+      transform(ref_n, cheap_q025 = NA_real_, cheap_q50 = NA_real_,
+                cheap_q975 = NA_real_)
+    } else merge(ref_n, cheap, by = c("term", "power"), all.x = TRUE)
     data.frame(id = cond$id, size = cond$size, mean_degree = cond$mean_degree,
                arm = cond$arm, out)
   }))
