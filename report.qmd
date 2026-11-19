@@ -31,7 +31,9 @@ term_label <- c(
   gwesp.fixed.0.3  = "gwesp (0.3)",
   gwdsp.fixed.0.2  = "gwdsp (0.2)"
 )
-term_color <- c("#2a78d6", "#eb6834", "#1baf7a")
+# Okabe--Ito colors, chosen to remain distinguishable under common forms of
+# color-vision deficiency.
+term_color <- c("#0072B2", "#D55E00", "#009E73")
 term_shape <- c(16, 17, 15)
 names(term_color) <- names(term_shape) <- term_label
 lab <- function(d) {
@@ -46,7 +48,11 @@ scales <- list(
   scale_shape_manual(values = term_shape, name = NULL)
 )
 theme_set(theme_minimal(base_size = 11) +
-            theme(legend.position = "top", panel.grid.minor = element_blank()))
+            theme(
+              legend.position = "top",
+              panel.grid.minor = element_blank(),
+              axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1)
+            ))
 power_cmp <- if (!is.null(cmp)) lab(cmp[cmp$arm == "power", ]) else NULL
 null_cmp  <- if (!is.null(cmp)) lab(cmp[cmp$arm == "null", ]) else NULL
 ```
@@ -165,12 +171,44 @@ if (!is.null(null_cmp) && nrow(null_cmp)) {
 if (!is.null(emp)) {
   ft <- unique(emp[, c("id", "n", "R_total", "E_eff", "fail_rate",
                        "median_time_fit")])
-  knitr::kable(ft, digits = 3, row.names = FALSE,
-               caption = "Failure rate and median fit time (seconds) by condition and n.")
+  ft$arm <- ifelse(grepl("-null$", ft$id), "null", "power")
+  by_arm <- do.call(rbind, lapply(split(ft, ft$arm), function(d) {
+    data.frame(
+      arm = d$arm[1],
+      cells = nrow(d),
+      fits = sum(d$R_total),
+      failures = sum(d$R_total - d$E_eff),
+      fail_rate = sum(d$R_total - d$E_eff) / sum(d$R_total),
+      median_fit_s = median(d$median_time_fit),
+      max_median_fit_s = max(d$median_time_fit)
+    )
+  }))
+  knitr::kable(
+    by_arm, digits = 3, row.names = FALSE,
+    col.names = c("arm", "cells", "fits", "failures", "failure rate",
+                  "median fit (s)", "maximum cell median (s)"),
+    caption = "Convergence and fit-time summary by study arm."
+  )
 }
 if (!is.null(fail) && nrow(fail)) {
-  knitr::kable(fail, row.names = FALSE,
-               caption = "Units that did not converge, by reason.")
+  cause <- ifelse(
+    grepl("time limit", fail$message), "time limit",
+    ifelse(
+      grepl("did not mix", fail$message), "MCMC did not mix",
+      ifelse(
+        grepl("estimation stuck", fail$message), "MCMLE stuck",
+        ifelse(grepl("complete element pairs", fail$message),
+               "no complete pairs", "numerical issue")
+      )
+    )
+  )
+  failure_summary <- aggregate(fail$units, list(cause = cause), sum)
+  names(failure_summary)[2] <- "units"
+  failure_summary <- failure_summary[order(-failure_summary$units), ]
+  knitr::kable(
+    failure_summary, row.names = FALSE,
+    caption = "Nonconverged units by broad cause."
+  )
 }
 ```
 
@@ -192,9 +230,8 @@ if (!is.null(power_cmp) && nrow(power_cmp)) {
     geom_point(aes(y = power), size = 2.2,
                position = position_dodge(width = 0.6)) +
     scales +
-    facet_wrap(~size_lab, scales = "free_x", nrow = 1) +
-    labs(x = NULL, y = "Power") +
-    theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+    facet_grid(cols = vars(size_lab), scales = "free_x", space = "free_x") +
+    labs(x = NULL, y = "Power")
 }
 ```
 

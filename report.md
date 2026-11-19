@@ -76,110 +76,22 @@ alt="Figure 4: Rejection rate of the nodematch test when its true value is zero
 
 ## Failures and fit times
 
-| id             |   n | R_total | E_eff | fail_rate | median_time_fit |
-|:---------------|----:|--------:|------:|----------:|----------------:|
-| s015-k03-null  |   5 |    1000 |   994 |     0.006 |           4.833 |
-| s015-k03-null  |  10 |    1000 |  1000 |     0.000 |           6.526 |
-| s015-k03-null  |  20 |    1000 |  1000 |     0.000 |           8.928 |
-| s015-k03-null  |  40 |    1000 |  1000 |     0.000 |          11.882 |
-| s015-k07-null  |   5 |    1000 |   990 |     0.010 |           7.558 |
-| s015-k07-null  |  10 |    1000 |   999 |     0.001 |          10.008 |
-| s015-k07-null  |  20 |    1000 |  1000 |     0.000 |          13.163 |
-| s015-k07-null  |  40 |    1000 |  1000 |     0.000 |          18.725 |
-| s050-k03-null  |   5 |    1000 |  1000 |     0.000 |           7.355 |
-| s050-k03-null  |  10 |    1000 |  1000 |     0.000 |           9.778 |
-| s050-k03-null  |  20 |    1000 |  1000 |     0.000 |          13.699 |
-| s015-k03-power |  10 |    1000 |  1000 |     0.000 |           6.534 |
-| s015-k03-power |  20 |    1000 |  1000 |     0.000 |           8.847 |
-| s015-k03-power |  40 |    1000 |  1000 |     0.000 |          11.796 |
-| s015-k05-power |  10 |    1000 |  1000 |     0.000 |          10.005 |
-| s015-k05-power |  20 |    1000 |  1000 |     0.000 |          13.429 |
-| s015-k05-power |  40 |    1000 |  1000 |     0.000 |          19.349 |
-| s015-k07-power |  10 |    1000 |  1000 |     0.000 |          10.200 |
-| s015-k07-power |  20 |    1000 |  1000 |     0.000 |          13.421 |
-| s015-k07-power |  40 |    1000 |  1000 |     0.000 |          19.272 |
-| s030-k03-power |   5 |    1000 |  1000 |     0.000 |           5.706 |
-| s030-k03-power |  10 |    1000 |  1000 |     0.000 |           8.585 |
-| s030-k03-power |  20 |    1000 |  1000 |     0.000 |          11.169 |
-| s030-k03-power |  40 |    1000 |  1000 |     0.000 |          16.134 |
-| s030-k05-power |   5 |    1000 |   964 |     0.036 |          11.951 |
-| s030-k05-power |  10 |    1000 |   995 |     0.005 |          17.212 |
-| s030-k05-power |  20 |    1000 |  1000 |     0.000 |          28.201 |
-| s030-k05-power |  40 |    1000 |  1000 |     0.000 |          49.091 |
-| s030-k07-power |   5 |    1000 |   956 |     0.044 |          23.190 |
-| s030-k07-power |  10 |    1000 |  1000 |     0.000 |          41.294 |
-| s030-k07-power |  20 |    1000 |   999 |     0.001 |          82.185 |
-| s030-k07-power |  40 |    1000 |  1000 |     0.000 |         164.450 |
-| s030-k09-power |   5 |    1000 |   953 |     0.047 |          24.348 |
-| s030-k09-power |  10 |    1000 |   998 |     0.002 |          45.237 |
-| s030-k09-power |  20 |    1000 |  1000 |     0.000 |          84.554 |
-| s030-k09-power |  40 |    1000 |  1000 |     0.000 |         182.775 |
-| s030-k12-power |   5 |    1000 |   793 |     0.207 |          15.637 |
-| s030-k12-power |  10 |    1000 |   906 |     0.094 |          24.392 |
-| s030-k12-power |  20 |    1000 |   976 |     0.024 |          43.668 |
-| s030-k12-power |  40 |    1000 |  1000 |     0.000 |          82.897 |
-| s050-k03-power |   5 |    1000 |  1000 |     0.000 |           7.647 |
-| s050-k03-power |  10 |    1000 |  1000 |     0.000 |          10.488 |
-| s050-k03-power |  20 |    1000 |  1000 |     0.000 |          14.642 |
-| s050-k05-power |   5 |    1000 |   984 |     0.016 |          12.940 |
-| s050-k05-power |  10 |    1000 |   996 |     0.004 |          19.222 |
-| s050-k05-power |  20 |    1000 |  1000 |     0.000 |          32.007 |
-| s100-k03-power |   5 |    1000 |  1000 |     0.000 |          10.229 |
-| s100-k03-power |  10 |    1000 |  1000 |     0.000 |          14.703 |
-| s100-k05-power |   5 |    1000 |  1000 |     0.000 |          17.775 |
-| s100-k05-power |  10 |    1000 |  1000 |     0.000 |          28.584 |
-| s100-k07-power |   5 |    1000 |   997 |     0.003 |          31.343 |
-| s100-k07-power |  10 |    1000 |   999 |     0.001 |          57.036 |
-| s100-k12-power |   5 |    1000 |   981 |     0.019 |          70.205 |
-| s100-k12-power |  10 |    1000 |   998 |     0.002 |         149.142 |
-| s500-k03-power |   5 |    1000 |  1000 |     0.000 |          26.005 |
-| s500-k05-power |   5 |    1000 |  1000 |     0.000 |          51.566 |
-| s500-k07-power |   5 |    1000 |  1000 |     0.000 |          94.711 |
-| s500-k09-power |   5 |    1000 |  1000 |     0.000 |         174.662 |
-| s500-k12-power |   5 |    1000 |  1000 |     0.000 |         429.407 |
+| arm   | cells |  fits | failures | failure rate | median fit (s) | maximum cell median (s) |
+|:------|------:|------:|---------:|-------------:|---------------:|------------------------:|
+| null  |    11 | 11000 |       17 |        0.002 |          9.778 |                  18.725 |
+| power |    48 | 48000 |      505 |        0.011 |         21.269 |                 429.407 |
 
-Failure rate and median fit time (seconds) by condition and n.
+Convergence and fit-time summary by study arm.
 
-| id             |   n | message                                                                                                                                                                                      | units |
-|:---------------|----:|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------:|
-| s030-k07-power |  20 | fit exceeded the 1050 second time limit                                                                                                                                                      |     1 |
-| s100-k12-power |   5 | fit exceeded the 1500 second time limit                                                                                                                                                      |    16 |
-| s100-k07-power |  10 | fit exceeded the 1750 second time limit                                                                                                                                                      |     1 |
-| s030-k12-power |  20 | fit exceeded the 1800 second time limit                                                                                                                                                      |     9 |
-| s100-k12-power |  10 | fit exceeded the 3000 second time limit                                                                                                                                                      |     2 |
-| s030-k05-power |   5 | fit exceeded the 600 second time limit                                                                                                                                                       |     3 |
-| s030-k07-power |   5 | fit exceeded the 600 second time limit                                                                                                                                                       |     1 |
-| s030-k09-power |   5 | fit exceeded the 600 second time limit                                                                                                                                                       |     8 |
-| s030-k12-power |   5 | fit exceeded the 600 second time limit                                                                                                                                                       |    19 |
-| s050-k05-power |   5 | fit exceeded the 600 second time limit                                                                                                                                                       |     6 |
-| s050-k05-power |  10 | fit exceeded the 625 second time limit                                                                                                                                                       |     4 |
-| s030-k09-power |  10 | fit exceeded the 675 second time limit                                                                                                                                                       |     2 |
-| s100-k07-power |   5 | fit exceeded the 875 second time limit                                                                                                                                                       |     3 |
-| s030-k12-power |  10 | fit exceeded the 900 second time limit                                                                                                                                                       |    24 |
-| s015-k07-null  |   5 | Matrix ‘a’ assumed symmetric and non-negative-definite has negative elements on the diagonal.                                                                                                |     1 |
-| s030-k05-power |   5 | MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters. |     1 |
-| s030-k07-power |   5 | MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters. |     1 |
-| s030-k12-power |   5 | MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters. |     4 |
-| s050-k05-power |   5 | MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters. |     1 |
-| s100-k12-power |   5 | MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters. |     1 |
-| s030-k12-power |  10 | MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters. |     3 |
-| s030-k12-power |  20 | MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters. |     1 |
-| s030-k09-power |   5 | no complete element pairs                                                                                                                                                                    |     1 |
-| s030-k12-power |   5 | no complete element pairs                                                                                                                                                                    |     2 |
-| s015-k03-null  |   5 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |     6 |
-| s015-k07-null  |   5 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |     9 |
-| s030-k05-power |   5 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |    32 |
-| s030-k07-power |   5 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |    42 |
-| s030-k09-power |   5 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |    38 |
-| s030-k12-power |   5 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |   182 |
-| s050-k05-power |   5 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |     9 |
-| s100-k12-power |   5 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |     2 |
-| s015-k07-null  |  10 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |     1 |
-| s030-k05-power |  10 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |     5 |
-| s030-k12-power |  10 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |    67 |
-| s030-k12-power |  20 | Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.                                                                                                                |    14 |
+| cause             | units |
+|:------------------|------:|
+| MCMC did not mix  |   407 |
+| time limit        |    99 |
+| MCMLE stuck       |    12 |
+| no complete pairs |     3 |
+| numerical issue   |     1 |
 
-Units that did not converge, by reason.
+Nonconverged units by broad cause.
 
 ## The cheap analytic estimate
 
