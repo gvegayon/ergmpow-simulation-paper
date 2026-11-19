@@ -1,9 +1,6 @@
 ---
 title: "Empirical validation of ergmpow's analytic power"
-format:
-  html:
-    embed-resources: true
-    toc: true
+format: gfm
 execute:
   echo: false
   warning: false

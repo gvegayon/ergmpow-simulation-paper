@@ -59,7 +59,7 @@ make smoke                 # 2 conditions × n ∈ {5, 10} × R = 2, results-smo
 make analytic CORES=8      # analytic power, phase-1 conditions, results/analytic/
 make run CORES=8           # the full phase-1 empirical run (days on a laptop)
 make collect               # results/summary/*.csv
-make report                # report.html (needs quarto)
+make report                # report.md (needs quarto)
 ```
 
 Rerunning any of them skips what is cached. A run that is killed part-way

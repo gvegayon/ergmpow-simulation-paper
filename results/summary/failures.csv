@@ -1,0 +1,37 @@
+"id","n","message","units"
+"s030-k07-power",20,"fit exceeded the 1050 second time limit",1
+"s100-k12-power",5,"fit exceeded the 1500 second time limit",16
+"s100-k07-power",10,"fit exceeded the 1750 second time limit",1
+"s030-k12-power",20,"fit exceeded the 1800 second time limit",9
+"s100-k12-power",10,"fit exceeded the 3000 second time limit",2
+"s030-k05-power",5,"fit exceeded the 600 second time limit",3
+"s030-k07-power",5,"fit exceeded the 600 second time limit",1
+"s030-k09-power",5,"fit exceeded the 600 second time limit",8
+"s030-k12-power",5,"fit exceeded the 600 second time limit",19
+"s050-k05-power",5,"fit exceeded the 600 second time limit",6
+"s050-k05-power",10,"fit exceeded the 625 second time limit",4
+"s030-k09-power",10,"fit exceeded the 675 second time limit",2
+"s100-k07-power",5,"fit exceeded the 875 second time limit",3
+"s030-k12-power",10,"fit exceeded the 900 second time limit",24
+"s015-k07-null",5,"Matrix ‘a’ assumed symmetric and non-negative-definite has negative elements on the diagonal.",1
+"s030-k05-power",5,"MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters.",1
+"s030-k07-power",5,"MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters.",1
+"s030-k12-power",5,"MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters.",4
+"s050-k05-power",5,"MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters.",1
+"s100-k12-power",5,"MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters.",1
+"s030-k12-power",10,"MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters.",3
+"s030-k12-power",20,"MCMLE estimation stuck. There may be excessive correlation between model terms, suggesting a poor model for the observed data. If target.stats are specified, try increasing SAN parameters.",1
+"s030-k09-power",5,"no complete element pairs",1
+"s030-k12-power",5,"no complete element pairs",2
+"s015-k03-null",5,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",6
+"s015-k07-null",5,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",9
+"s030-k05-power",5,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",32
+"s030-k07-power",5,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",42
+"s030-k09-power",5,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",38
+"s030-k12-power",5,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",182
+"s050-k05-power",5,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",9
+"s100-k12-power",5,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",2
+"s015-k07-null",10,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",1
+"s030-k05-power",10,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",5
+"s030-k12-power",10,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",67
+"s030-k12-power",20,"Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",14

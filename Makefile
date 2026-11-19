@@ -46,4 +46,4 @@ logs:
 	mkdir -p logs
 
 clean:
-	rm -rf results-smoke report.html report_files
+	rm -rf results-smoke report.md report_files
