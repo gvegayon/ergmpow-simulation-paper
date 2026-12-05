@@ -11,7 +11,7 @@
 # Calibrates the edges coefficient of every analytic condition (which include
 # all the empirical ones) into results/calibration/, before the arrays start,
 # so that their tasks do not compute the same calibration at once. Uses the
-# installed ergmpow. From paper/: `sbatch -p ... calibrate.sh`; then submit the
+# installed ergmpow. From the repository root: `sbatch -p ... calibrate.sh`; then submit the
 # arrays with `--dependency=afterok:<this job>`.
 module load R/4.4.2
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

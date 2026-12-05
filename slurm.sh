@@ -13,7 +13,7 @@
 # Generated using AI (Claude). Not yet reviewed by a human.
 #
 # Controller of the validation runs: submits the array (see slurm.R), waits,
-# and summarizes. From paper/:
+# and summarizes. From the repository root:
 #
 #   mkdir -p logs
 #   sbatch --export=ALL slurm.sh

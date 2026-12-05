@@ -2,12 +2,27 @@
 
 # Empirical validation of the analytic power
 
-This folder checks ergmpow's analytic power (`pow_calc()` / `pow_curve()`) against
+This repository checks ergmpow's analytic power (`pow_calc()` / `pow_curve()`) against
 brute force. For each condition and sample size n, it simulates R = 1,000 samples
 of n networks, fits the ERGM to each with `pow_fit()`, and compares the share
 of fits whose Wald test rejects with the correct sign (empirical power) with
 the analytic curve. The plan is in [validation-plan.md](validation-plan.md).
-`paper/` is in `.Rbuildignore`, so it is not part of the package.
+The package itself is at <https://github.com/gvegayon/ergmpow>; this
+repository holds only the simulation study. It was split out of the package's
+`paper/` folder, with its history.
+
+## Installing ergmpow
+
+The study needs the ergmpow version it was written against, which adds to
+`pow_fit()` and `pow_calibrate()` what the scripts use. Until that code is on
+the package's main branch, install it from the commit the results come from:
+
+```r
+remotes::install_github("gvegayon/ergmpow@4c9bcee42a65e2e4ca9a1ca8f0a3ec2fe6f80a14")
+```
+
+To work against a local checkout of the package instead, set
+`ERGMPOW_PATH=/path/to/ergmpow` and the scripts load it with `pkgload`.
 
 | File | What it does |
 |---|---|
@@ -51,8 +66,7 @@ the analytic curve. The plan is in [validation-plan.md](validation-plan.md).
 
 ## Running locally
 
-From `paper/`, with the package's dependencies installed. Without
-`--installed`, scripts load the package from `..` with `pkgload`.
+From the repository root, with ergmpow installed (see above).
 
 ```sh
 make smoke                 # 2 conditions × n ∈ {5, 10} × R = 2, results-smoke/
@@ -69,8 +83,8 @@ resumes where it stopped.
 
 ```sh
 module load R/4.4.2
-cd ergmpow && make install    # the jobs use the installed ergmpow (--installed)
-cd paper && mkdir -p logs
+Rscript -e 'remotes::install_github("gvegayon/ergmpow@4c9bcee42a65e2e4ca9a1ca8f0a3ec2fe6f80a14")'
+cd ergmpow-simulation-paper && mkdir -p logs
 
 # Smoke test through Slurm
 ARGS=--smoke NJOBS=2 CORES=2 sbatch --export=ALL slurm.sh

@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # Generated using AI (Claude). Not yet reviewed by a human.
 #
-# Usage: Rscript paper/empirical.R [--phase=1|2|1,2] [--smoke|--pilot]
+# Usage: Rscript empirical.R [--phase=1|2|1,2] [--smoke|--pilot]
 #          [--R=1000] [--timeout=<seconds>] [--cores=1] [--dir=results]
 #          [--ids=<id>,<id>] [--skip=<id>,<id>]
 #          [--task=1 --ntasks=1] [--installed] [--summarize]

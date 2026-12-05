@@ -1,6 +1,6 @@
 # Generated using AI (Claude). Not yet reviewed by a human.
 #
-# Empirical validation of ergmpow's analytic power. Run from paper/; on CHPC,
+# Empirical validation of ergmpow's analytic power. Run from the repository root; on CHPC,
 # `module load R/4.4.2` first. See README.md.
 
 RSCRIPT ?= Rscript --vanilla
@@ -9,7 +9,7 @@ CORES   ?= 4
 .PHONY: help analytic smoke pilot run slurm collect report clean
 
 help:
-	@echo "Targets (run from paper/):"
+	@echo "Targets (run from the repository root):"
 	@echo "  analytic  Analytic power for every condition (results/analytic)"
 	@echo "  smoke     Tiny empirical run, locally (results-smoke)"
 	@echo "  pilot     Submit the pilot to Slurm, R = 10 (results-pilot)"

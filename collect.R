@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # Generated using AI (Claude). Not yet reviewed by a human.
 #
-# Usage: Rscript paper/collect.R [--dir=results] [--analytic=results/analytic]
+# Usage: Rscript collect.R [--dir=results] [--analytic=results/analytic]
 #          [--cores=$SLURM_CPUS_PER_TASK]
 #
 # Turns the caches into tidy CSVs in <dir>/summary/:

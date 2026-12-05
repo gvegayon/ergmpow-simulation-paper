@@ -5,7 +5,7 @@
 # with slurmR::Slurm_lapply(), waits, and summarizes. Task i runs
 # `SCRIPT --task=i --ntasks=NJOBS --cores=CORES` with the host's R and the
 # installed ergmpow. Without Slurm, one local task runs everything. Submit it
-# with slurm.sh, from paper/:
+# with slurm.sh, from the repository root:
 #
 #   sbatch --export=ALL slurm.sh                        # phase 1, empirical
 #   ARGS=--pilot sbatch --export=ALL slurm.sh           # pilot (results-pilot)

@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=ergmpow-report
-#SBATCH --output=paper/logs/collect-report-%j.out
+#SBATCH --output=logs/collect-report-%j.out
 #SBATCH --partition=vegayon-np
 #SBATCH --qos=vegayon-np
 #SBATCH --account=vegayon-np
@@ -14,12 +14,12 @@ set -euo pipefail
 
 module load R/4.4.2 quarto/1.3.450
 
-project_dir=${SLURM_SUBMIT_DIR:?submit this job from the ergmpow project root}
-paper_dir="$project_dir/paper"
+project_dir=${SLURM_SUBMIT_DIR:?submit this job from the repository root}
+paper_dir="$project_dir"
 scratch_dir="/scratch/general/nfs1/$USER/ergmpow-$SLURM_JOB_ID"
 
-if [ ! -f "$project_dir/DESCRIPTION" ]; then
-  echo "Submit this job from the ergmpow project root." >&2
+if [ ! -f "$project_dir/design.R" ]; then
+  echo "Submit this job from the repository root." >&2
   exit 1
 fi
 

@@ -12,7 +12,7 @@
 # spread over several clusters and partitions (slurmR only submits to and polls
 # the local cluster). Task i runs slice SLURM_ARRAY_TASK_ID of NTASKS slices;
 # all arrays share the cache, so the same slice gives the same fits wherever it
-# runs, and resubmitting refits only what is missing. From paper/:
+# runs, and resubmitting refits only what is missing. From the repository root:
 #
 #   # 68,000 phase-1 fits as 400 slices (170 fits each), over four partitions:
 #   export SCRIPT=empirical.R NTASKS=400 ARGS=

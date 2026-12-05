@@ -2,7 +2,7 @@
 #
 # Helpers shared by analytic.R, empirical.R and collect.R: command-line
 # arguments, atomic saves, and loading ergmpow. Each script sets the working
-# directory to paper/ before sourcing this file.
+# directory to the repository root before sourcing this file.
 
 args <- commandArgs(trailingOnly = TRUE)
 flag <- function(x) any(args == x)
@@ -21,12 +21,14 @@ save_atomic <- function(x, file) {
   file.rename(tmp, file)
 }
 
-# The installed ergmpow with --installed (what the Slurm jobs use), the
-# package in the parent folder otherwise.
+# The installed ergmpow (see README.md for the commit to install), or a local
+# checkout of the package when the environment variable ERGMPOW_PATH points to
+# it. --installed forces the installed package.
 load_ergmpow <- function() {
-  if (!flag("--installed") && requireNamespace("pkgload", quietly = TRUE) &&
-      file.exists("../DESCRIPTION")) {
-    pkgload::load_all("..", quiet = TRUE, export_all = FALSE)
+  path <- Sys.getenv("ERGMPOW_PATH")
+  if (!flag("--installed") && nzchar(path) &&
+      requireNamespace("pkgload", quietly = TRUE)) {
+    pkgload::load_all(path, quiet = TRUE, export_all = FALSE)
   } else {
     library(ergmpow)
   }
@@ -43,6 +45,10 @@ provenance <- function() {
   )
   list(
     ergmpow = as.character(utils::packageVersion("ergmpow")),
+    ergmpow_sha = {
+      rs <- utils::packageDescription("ergmpow")$RemoteSha
+      if (is.null(rs)) NA_character_ else rs
+    },
     ergm    = as.character(utils::packageVersion("ergm")),
     sha     = if (length(sha) == 1L) sha else NA_character_,
     job     = Sys.getenv("SLURM_JOB_ID", NA_character_),

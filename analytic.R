@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # Generated using AI (Claude). Not yet reviewed by a human.
 #
-# Usage: Rscript paper/analytic.R [--phase=1|2|1,2] [--cores=1] [--dir=results]
+# Usage: Rscript analytic.R [--phase=1|2|1,2] [--cores=1] [--dir=results]
 #          [--reps=100] [--ids=<id>,<id>] [--task=1 --ntasks=1] [--installed]
 #          [--summarize]
 #

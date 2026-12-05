@@ -1,0 +1,13 @@
+# Caches and logs of the validation runs; only results/summary/ is kept.
+results/cache/
+results/analytic/
+results-smoke/
+results-pilot/
+results-conditional/
+results/calibration/
+logs/
+verify-*/
+report.html
+report-*.html
+.Rhistory
+.quarto
