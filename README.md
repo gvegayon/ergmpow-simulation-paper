@@ -35,6 +35,7 @@ To work against a local checkout of the package instead, set
 | `collect.R` | Caches → `results/summary/*.csv` |
 | `report.qmd` | Figures and tables |
 | `simulations.R` | The original analytic script, kept as is (superseded by `analytic.R`) |
+| `published-studies.R` | Power of the published null results in the paper's application section (table `tab:results`) |
 
 ## Design
 
@@ -78,6 +79,48 @@ make report                # report.md (needs quarto)
 
 Rerunning any of them skips what is cached. A run that is killed part-way
 resumes where it stopped.
+
+## Published studies
+
+`published-studies.R` computes the numbers of the paper's table of published null results (`tab:results`, section "Application on published studies"). For each effect it gives the power at the study's own number of networks, the number of networks a pooled ERGM needs for 80% power, the jackknife Monte Carlo standard error of that number (`n_mcse`), and a 95% interval for it, `n_star` ± 1.96 `n_mcse` rounded up to whole networks.
+
+The effects are:
+
+- Lubbers (2003); Lubbers & Snijders (2007), girls' networks: ethnic homophily (`nodematch.minority`).
+
+- Goodreau, Kitts & Morris (2009), large school (`faux.magnolia.high`): Hispanic homophily (`nodematch.race.3`).
+
+- Goodreau, Kitts & Morris (2009), small school (`faux.mesa.high`): Hispanic homophily (`nodematch.race.3`).
+
+- de la Haye, Robins, Mohr & Wilson (2010), boys, network 3: similar high-calorie food (`absdiff.food`).
+
+The studies, their priors and specifications are ergmpow's `pow_studies` dataset, and their power is `pow_studies_power`; see `vignette("published-studies")` in the package for how each was built. Neither is on the package's main branch yet, so this script needs a different ergmpow commit from the simulation study, the head of [PR #29](https://github.com/gvegayon/ergmpow/pull/29):
+
+```r
+remotes::install_github("gvegayon/ergmpow@cd8e3662ae37fce3aac29d3b5a237034010aa6bc")
+```
+
+`ERGMPOW_PATH` works here too. The script reruns each study's simulation exactly as the package's `data-raw/pow_studies_power.R` did (`set.seed(2810)`, the stored MCMC burn-in and `pow_information()`'s other defaults), so the standard error belongs to the same simulation as the published power. If the power or the required number of networks differ from those stored in `pow_studies_power`, it stops: the installed ergmpow is not the one the dataset was built with.
+
+```sh
+make published                    # or: Rscript published-studies.R
+```
+
+It takes about a minute, most of it for the large school, and writes `results/summary/published_studies.csv`, one row per effect:
+
+| Column | |
+|---|---|
+| `id`, `citation`, `label`, `effect`, `term` | The entry of `pow_studies` and the statistic tested |
+| `observed`, `n`, `estimate`, `se` | The published result, the number of networks behind it, and its estimate and SE |
+| `theta` | The effect size used: the estimate on `ergm`'s scale (for Lubbers, `difethnic` with its sign flipped to `nodematch`) |
+| `burnin` | MCMC burn-in of the simulation |
+| `power`, `se_ergmpow` | Power and predicted SE at `n` networks, two-sided Wald test at the 5% level |
+| `n_required` | Networks needed for 80% power, rounded up |
+| `n_star`, `n_mcse` | The same number unrounded, and its jackknife Monte Carlo standard error |
+| `n_low`, `n_high` | The 95% interval for it, `n_star` ± 1.96 `n_mcse`, rounded up |
+| `ergmpow`, `ergmpow_sha`, `ergm` | Versions used (`ergmpow_sha` is empty when ergmpow is loaded from `ERGMPOW_PATH`) |
+
+The interval reflects simulation error only, not uncertainty in the priors or the effect sizes.
 
 ## Running on CHPC
 
@@ -172,8 +215,9 @@ the calibration settings change. The pilot already writes to its own
   convergence, message, timings, realized sizes, degree and density, seed,
   settings and provenance. Networks are not saved.
 - `results/summary/`: `empirical.csv`, `failures.csv`, `analytic.csv`,
-  `analytic_n.csv` and `comparison.csv` (see the header of `collect.R`). These
-  small CSVs are the only results tracked by git.
+  `analytic_n.csv` and `comparison.csv` (see the header of `collect.R`), and
+  `published_studies.csv` (see "Published studies"). These small CSVs are the
+  only results tracked by git.
 
 ## Compute
 

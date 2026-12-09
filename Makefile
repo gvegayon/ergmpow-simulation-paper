@@ -6,7 +6,7 @@
 RSCRIPT ?= Rscript --vanilla
 CORES   ?= 4
 
-.PHONY: help analytic smoke pilot run slurm collect report clean
+.PHONY: help analytic smoke pilot run slurm collect published report clean
 
 help:
 	@echo "Targets (run from the repository root):"
@@ -16,6 +16,7 @@ help:
 	@echo "  run       Phase-1 empirical run, locally (results)"
 	@echo "  slurm     Submit the phase-1 empirical run to Slurm (results)"
 	@echo "  collect   Summarize results/ into results/summary/*.csv"
+	@echo "  published Power of the published null results (results/summary/published_studies.csv)"
 	@echo "  report    Render report.qmd"
 	@echo "  clean     Remove the smoke results and rendered report"
 	@echo "Variables: CORES (local workers, default $(CORES)); slurm.R reads"
@@ -38,6 +39,9 @@ slurm: | logs
 
 collect:
 	$(RSCRIPT) collect.R --cores=$(CORES)
+
+published:
+	$(RSCRIPT) published-studies.R
 
 report:
 	quarto render report.qmd
